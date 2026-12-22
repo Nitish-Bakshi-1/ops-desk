@@ -5,73 +5,111 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ops Desk</title>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2230;--mute:#667085;--line:#e4e7ec;--ok:#12805c;--risk:#b7791f;--bad:#c0392b;--acc:#2c5ee8}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--card);border-bottom:1px solid var(--line)}
-.wrap{max-width:980px;margin:0 auto;padding:20px}
-h1{font-size:20px;margin:0}header p{margin:2px 0 0;color:var(--mute);font-size:13px}
-.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:18px 0}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;text-align:left;font:inherit;color:inherit}
-.stat b{display:block;font-size:24px}.stat span{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
-.stat.on{border-color:var(--acc);box-shadow:0 0 0 2px #2c5ee822}
-form{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;grid-template-columns:140px 1fr;gap:10px 12px;align-items:center}
-form .full{grid-column:1/-1}
-input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;width:100%;background:#fff}
-button.primary{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
-button.primary:disabled{opacity:.6}
-.msg{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px}
-.msg.breached{border-left-color:var(--bad)}.msg.at_risk{border-left-color:var(--risk)}.msg.ok{border-left-color:var(--ok)}.msg.resolved{opacity:.6}
-.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mute)}
-.tag{padding:2px 8px;border-radius:99px;background:#eef1f6;color:var(--ink);font-weight:600}
+:root{--bg:#f4f6fb;--card:#fff;--ink:#141a2b;--mute:#667085;--line:#e3e8f0;--ok:#0f8a5f;--risk:#b7791f;--bad:#d1372a;--acc:#3b5bdb;--accsoft:#eef2ff;--shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.05)}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1220;--card:#171d30;--ink:#e8ecf6;--mute:#93a0ba;--line:#262e47;--accsoft:#1d2750;--shadow:0 1px 2px rgba(0,0,0,.4)}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{background:linear-gradient(135deg,#2b3a8f,#3b5bdb 55%,#5f7cf0);color:#fff;padding:26px 0 62px}
+header .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+h1{font-size:24px;margin:0;letter-spacing:-.01em}
+header p{margin:4px 0 0;opacity:.85;font-size:14px;max-width:560px}
+.badge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:5px 12px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+main.wrap{margin-top:-40px;padding-bottom:40px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;text-align:left;font:inherit;color:inherit;box-shadow:var(--shadow);transition:transform .12s,border-color .12s;position:relative;overflow:hidden}
+.stat:hover{transform:translateY(-2px)}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
+.stat[data-k=breached]::before{background:var(--bad)}.stat[data-k=at_risk]::before{background:var(--risk)}.stat[data-k=ok]::before,.stat[data-k=resolved]::before{background:var(--ok)}.stat[data-k=""]::before{background:var(--acc)}
+.stat b{display:block;font-size:28px;line-height:1.1}
+.stat span{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.stat.on{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:18px;margin-top:18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.panel h2{font-size:15px;margin:0 0 12px}
+label{display:block;font-size:12px;font-weight:600;color:var(--mute);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+input,select,textarea{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:9px;width:100%;background:var(--bg);color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.samples{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--accsoft);color:var(--acc);border-radius:99px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+button.primary{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer;width:100%;margin-top:14px}
+button.primary:hover{filter:brightness(1.08)}button.primary:disabled{opacity:.6;cursor:wait}
+.msg{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.msg.breached{border-left-color:var(--bad)}.msg.at_risk{border-left-color:var(--risk)}.msg.ok{border-left-color:var(--ok)}.msg.resolved{opacity:.65}
+.msg.fresh{animation:pop .5s ease}
+@keyframes pop{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+.top{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.tag{padding:2px 9px;border-radius:99px;background:var(--accsoft);color:var(--ink);font-weight:600;font-size:11.5px}
 .tag.high{background:#fde8e6;color:var(--bad)}.tag.breached{background:#fde8e6;color:var(--bad)}.tag.at_risk{background:#fdf1dc;color:var(--risk)}.tag.ok,.tag.resolved{background:#e1f4ec;color:var(--ok)}
-.text{margin:8px 0 6px}.draft{background:#f3f6ff;border-radius:8px;padding:8px 10px;font-size:14px}
-.draft small{display:block;color:var(--mute);margin-bottom:2px}
-.row{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
-.link{background:none;border:1px solid var(--line);border-radius:8px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
-.empty{text-align:center;color:var(--mute);padding:30px}.note{font-size:12px;color:var(--mute);margin-top:22px}
-@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}form{grid-template-columns:1fr}}
+.who{margin-left:auto}
+.text{margin:10px 0 8px;font-size:15px}
+.draft{background:var(--accsoft);border-radius:10px;padding:10px 12px;font-size:14px}
+.draft small{display:flex;justify-content:space-between;color:var(--mute);margin-bottom:3px;font-size:11.5px}
+.row{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.link{background:none;border:1px solid var(--line);border-radius:9px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.link:hover{border-color:var(--acc);color:var(--acc)}
+.link.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.empty{text-align:center;color:var(--mute);padding:44px;background:var(--card);border:1px dashed var(--line);border-radius:14px}
+.note{font-size:12px;color:var(--mute);margin-top:18px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:#141a2b;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;transition:transform .25s;z-index:9}
+#toast.show{transform:translateX(-50%)}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>Ops Desk</h1><p>Guest message triage: an LLM classifies each message, drafts a reply and tracks response-time limits.</p></div></header>
+<header><div class="wrap"><div><h1>Ops Desk</h1><p>Guest message triage: an LLM classifies each message, drafts a reply and tracks response-time limits.</p></div><span class="badge" id="mode">checking mode…</span></div></header>
 <main class="wrap">
   <div class="stats" id="stats"></div>
-  <form id="f">
-    <label for="channel">Channel</label>
-    <select id="channel"><option>whatsapp</option><option>email</option></select>
-    <label for="from">From</label>
-    <input id="from" required placeholder="guest@example.com or +61 400 000 000">
-    <label for="text">Message</label>
-    <textarea id="text" rows="2" required placeholder="e.g. The shower is broken and I need help now"></textarea>
-    <div class="full"><button class="primary" id="btn">Triage message</button></div>
-  </form>
-  <div id="list"></div>
-  <p class="note">Sample project. Running in <b>rule-based mode</b> unless an LLM API key is configured on the server; the response-time limits are 15 min (high), 60 min (normal), 240 min (low). Demo data resets when the server restarts.</p>
+  <div class="grid">
+    <form id="f" class="panel">
+      <h2>New message</h2>
+      <label for="channel">Channel</label>
+      <select id="channel"><option>whatsapp</option><option>email</option></select>
+      <label for="from">From</label>
+      <input id="from" required placeholder="guest@example.com or +61 400 000 000">
+      <label for="text">Message</label>
+      <textarea id="text" rows="4" required placeholder="e.g. The shower is broken and I need help now"></textarea>
+      <div class="samples" id="samples"></div>
+      <button class="primary" id="btn">Triage message</button>
+    </form>
+    <section><div id="list"></div></section>
+  </div>
+  <p class="note">Sample project. Response-time limits: 15 min (high), 60 min (normal), 240 min (low). Drafted replies are suggestions for a person to review. Demo data resets when the server restarts.</p>
 </main>
+<div id="toast"></div>
 <script>
-let filter='', all=[];
+let filter='', all=[], freshId=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const label={'':'All',breached:'Breached',at_risk:'At risk',ok:'On track',resolved:'Resolved'};
-const ago=t=>{const m=Math.max(0,Math.round((Date.now()-new Date(t))/60000));return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+const icon={booking:'📅',complaint:'⚠️',payment:'💳',question:'❓',other:'💬'};
+const samples=['Can I book a room for 2 nights from Friday?','The AC is not working and I need help now','Please send me a refund invoice','What time is breakfast served?'];
+const ago=t=>{const m=Math.max(0,Math.round((Date.now()-new Date(t))/60000));return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2200)}
+function modeOf(src){return src&&src.startsWith('llm:')?'AI mode: '+src.slice(4):src==='mock-fallback'?'Rule-based (AI call failed)':'Rule-based mode'}
 async function load(){
   all=await (await fetch('/messages')).json();
+  const latest=all.slice().sort((a,b)=>new Date(b.receivedAt)-new Date(a.receivedAt))[0];
+  $('mode').textContent=latest?modeOf(latest.source):'Rule-based mode';
   const c={'':all.length,breached:0,at_risk:0,ok:0,resolved:0};all.forEach(m=>c[m.sla]++);
   $('stats').innerHTML=Object.keys(label).map(k=>`<button class="stat ${filter===k?'on':''}" data-k="${k}"><b>${c[k]}</b><span>${label[k]}</span></button>`).join('');
   document.querySelectorAll('.stat').forEach(b=>b.onclick=()=>{filter=b.dataset.k;load()});
   const order={breached:0,at_risk:1,ok:2,resolved:3};
   const rows=all.filter(m=>!filter||m.sla===filter).sort((a,b)=>order[a.sla]-order[b.sla]||new Date(a.receivedAt)-new Date(b.receivedAt));
-  $('list').innerHTML=rows.length?rows.map(m=>`<div class="msg ${m.sla}">
-    <div class="top"><span class="tag ${m.sla}">${label[m.sla]}</span><span class="tag ${m.urgency==='high'?'high':''}">${m.urgency}</span><span class="tag">${m.category}</span>
-    <span>${esc(m.channel)} · ${esc(m.from)} · ${ago(m.receivedAt)}</span></div>
+  $('list').innerHTML=rows.length?rows.map(m=>`<div class="msg ${m.sla} ${m.id===freshId?'fresh':''}">
+    <div class="top"><span class="tag ${m.sla}">${label[m.sla]}</span><span class="tag ${m.urgency==='high'?'high':''}">${m.urgency}</span><span class="tag">${icon[m.category]||''} ${m.category}</span>
+    <span class="who">${esc(m.channel)} · ${esc(m.from)} · ${ago(m.receivedAt)}</span></div>
     <div class="text">${esc(m.text)}</div>
-    <div class="draft"><small>Drafted reply (${m.source||'rules'}), for a person to review</small>${esc(m.reply)}</div>
-    <div class="row"><span></span>${m.resolvedAt?'':`<button class="link" data-id="${m.id}">Mark resolved</button>`}</div></div>`).join(''):'<div class="empty">No messages here.</div>';
-  document.querySelectorAll('.link').forEach(b=>b.onclick=async()=>{await fetch('/messages/'+b.dataset.id+'/resolve',{method:'POST'});load()});
+    <div class="draft"><small><span>Drafted reply · ${esc(m.source||'rules')}</span></small>${esc(m.reply)}</div>
+    <div class="row"><button class="link copy" data-r="${esc(m.reply)}">Copy reply</button>${m.resolvedAt?'':`<button class="link" data-id="${m.id}">Mark resolved</button>`}</div></div>`).join(''):'<div class="empty">No messages here. Try one of the sample messages on the left.</div>';
+  document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.r);toast('Reply copied')}catch{toast('Copy not available')}});
+  document.querySelectorAll('button[data-id]').forEach(b=>b.onclick=async()=>{await fetch('/messages/'+b.dataset.id+'/resolve',{method:'POST'});toast('Marked resolved');load()});
 }
-$('f').onsubmit=async e=>{e.preventDefault();const b=$('btn');b.disabled=true;
+$('samples').innerHTML=samples.map(s=>`<button type="button" class="chip">${esc(s)}</button>`).join('');
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('text').value=b.textContent;if(!$('from').value)$('from').value='guest@example.com';$('text').focus()});
+$('f').onsubmit=async e=>{e.preventDefault();const b=$('btn');b.disabled=true;b.textContent='Triaging…';
   try{const r=await fetch('/messages',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({channel:$('channel').value,from:$('from').value.trim(),text:$('text').value.trim()})});
-  if(!r.ok)throw new Error((await r.json()).error);$('text').value='';await load()}catch(err){alert('Could not add message: '+err.message)}finally{b.disabled=false}};
+  const j=await r.json();if(!r.ok)throw new Error(j.error);freshId=j.id;$('text').value='';filter='';await load();toast('Triaged as '+j.category+' · '+j.urgency)}catch(err){toast('Could not add message: '+err.message)}finally{b.disabled=false;b.textContent='Triage message'}};
 load();setInterval(load,30000);
 </script>
 </body>
