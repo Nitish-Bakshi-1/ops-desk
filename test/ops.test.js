@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mockClassify, parseModelJson, classify } from '../src/llm.js';
+import { mockClassify, parseModelJson, classify, pickProvider } from '../src/llm.js';
 import { slaStatus, summarize } from '../src/sla.js';
 import { Store } from '../src/store.js';
 import { createServer } from '../src/server.js';
@@ -23,6 +23,18 @@ test('classify uses Grok when XAI_API_KEY is set', async () => {
   const fake = async u => { url = u; return { ok: true, json: async () => ({ choices: [{ message: { content: '{"category":"complaint","urgency":"high","reply":"sorry"}' } }] }) }; };
   const r = await classify('x', { fetchImpl: fake, env: { XAI_API_KEY: 'k' } });
   assert.equal(r.source, 'llm:grok'); assert.equal(r.category, 'complaint'); assert.match(url, /api\.x\.ai/);
+});
+test('classify uses Groq when GROQ_API_KEY is set and sends the gpt-oss model', async () => {
+  let url, body;
+  const fake = async (u, o) => { url = u; body = JSON.parse(o.body); return { ok: true, json: async () => ({ choices: [{ message: { content: '{"category":"question","urgency":"low","reply":"hi"}' } }] }) }; };
+  const r = await classify('x', { fetchImpl: fake, env: { GROQ_API_KEY: 'k' } });
+  assert.equal(r.source, 'llm:groq'); assert.match(url, /api\.groq\.com/); assert.equal(body.model, 'openai/gpt-oss-120b');
+});
+test('pickProvider honours LLM_PROVIDER, then falls back by key order', () => {
+  assert.equal(pickProvider({}), null);
+  assert.equal(pickProvider({ XAI_API_KEY: 'a', GROQ_API_KEY: 'b' }), 'groq');
+  assert.equal(pickProvider({ XAI_API_KEY: 'a', GROQ_API_KEY: 'b', LLM_PROVIDER: 'grok' }), 'grok');
+  assert.equal(pickProvider({ GROQ_API_KEY: 'b', LLM_PROVIDER: 'anthropic' }), 'groq');
 });
 test('classify falls back to rules on API failure', async () => {
   const fake = async () => ({ ok: false, status: 500 });
