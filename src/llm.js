@@ -45,14 +45,20 @@ async function callAnthropic(text, { fetchImpl, env }) {
   return data.content?.[0]?.text ?? '';
 }
 
-// xAI (Grok) exposes an OpenAI-compatible chat completions endpoint.
-async function callGrok(text, { fetchImpl, env }) {
-  const res = await fetchImpl('https://api.x.ai/v1/chat/completions', {
+// Grok (xAI) and Groq both expose OpenAI-compatible chat completions endpoints.
+const OPENAI_COMPAT = {
+  grok: { url: 'https://api.x.ai/v1/chat/completions', keyVar: 'XAI_API_KEY', model: 'grok-4.7' },
+  groq: { url: 'https://api.groq.com/openai/v1/chat/completions', keyVar: 'GROQ_API_KEY', model: 'openai/gpt-oss-120b' }
+};
+
+async function callOpenAICompat(provider, text, { fetchImpl, env }) {
+  const cfg = OPENAI_COMPAT[provider];
+  const res = await fetchImpl(cfg.url, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.XAI_API_KEY },
+    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env[cfg.keyVar] },
     body: JSON.stringify({
-      model: env.LLM_MODEL || 'grok-3-mini',
-      max_tokens: 300,
+      model: env.LLM_MODEL || cfg.model,
+      max_tokens: 400,
       messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: text }]
     })
   });
@@ -61,12 +67,20 @@ async function callGrok(text, { fetchImpl, env }) {
   return data.choices?.[0]?.message?.content ?? '';
 }
 
-// Provider is chosen by whichever key is set: XAI_API_KEY (Grok) first, then ANTHROPIC_API_KEY.
+// Provider: LLM_PROVIDER (groq | grok | anthropic) if set and its key exists,
+// otherwise the first key found in this order: GROQ_API_KEY, XAI_API_KEY, ANTHROPIC_API_KEY.
+export function pickProvider(env) {
+  const has = { groq: !!env.GROQ_API_KEY, grok: !!env.XAI_API_KEY, anthropic: !!env.ANTHROPIC_API_KEY };
+  const want = String(env.LLM_PROVIDER || '').toLowerCase();
+  if (has[want]) return want;
+  return ['groq', 'grok', 'anthropic'].find((p) => has[p]) || null;
+}
+
 export async function classify(text, { fetchImpl = fetch, env = process.env } = {}) {
-  const provider = env.XAI_API_KEY ? 'grok' : env.ANTHROPIC_API_KEY ? 'anthropic' : null;
+  const provider = pickProvider(env);
   if (!provider) return { ...mockClassify(text), source: 'mock' };
   try {
-    const raw = provider === 'grok' ? await callGrok(text, { fetchImpl, env }) : await callAnthropic(text, { fetchImpl, env });
+    const raw = provider === 'anthropic' ? await callAnthropic(text, { fetchImpl, env }) : await callOpenAICompat(provider, text, { fetchImpl, env });
     return { ...parseModelJson(raw), source: 'llm:' + provider };
   } catch (err) {
     // Never let an API failure drop a customer message: fall back to rules.
