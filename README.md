@@ -7,10 +7,10 @@ It takes incoming guest or customer messages (WhatsApp, email), calls an LLM API
 ## Run
 
     npm run demo     # offline demo, no key needed
-    npm test         # 6 tests
+    npm test         # 9 tests
     npm start        # REST API on :3000
 
-Set `XAI_API_KEY` (Grok) or `ANTHROPIC_API_KEY` to use a real model; Grok is used if both are set (`LLM_MODEL` to change the model). Without a key, or if the API call fails, a rule-based fallback is used so no message is dropped.
+Set `GROQ_API_KEY` (free tier, default model `openai/gpt-oss-120b`), `XAI_API_KEY` (Grok) or `ANTHROPIC_API_KEY` to use a real model. If several are set, Groq is used first; set `LLM_PROVIDER=groq|grok|anthropic` to choose, and `LLM_MODEL` to change the model. Without a key, or if the API call fails, a rule-based fallback is used so no message is dropped.
 
 ## API
 
