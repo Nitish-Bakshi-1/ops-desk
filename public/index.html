@@ -15,6 +15,7 @@ body{margin:0;font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,
 .wrap{max-width:960px;margin:0 auto;padding:0 24px}
 header{border-bottom:1px solid var(--line);background:var(--card)}
 header .wrap{display:flex;justify-content:space-between;align-items:center;height:60px}
+.brand{display:inline-flex;align-items:center;gap:9px;color:inherit;text-decoration:none}.logo{width:26px;height:26px;flex:none}footer .logo{width:20px;height:20px;vertical-align:-5px;margin-right:8px}
 h1{font-size:16px;font-weight:600;margin:0;letter-spacing:-.01em}
 .mode{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--mute)}.dot.ai{background:var(--ok)}
@@ -79,20 +80,35 @@ button.primary:hover{opacity:.88}button.primary:disabled{opacity:.5;cursor:wait}
 .fade{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}.d4{animation-delay:.32s}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(21,128,61,.45)}70%{box-shadow:0 0 0 7px rgba(21,128,61,0)}100%{box-shadow:0 0 0 0 rgba(21,128,61,0)}}
-@media(max-width:800px){.hero{grid-template-columns:1fr;padding:28px 0}.hero h2{font-size:30px}}
+
+body{display:flex;flex-direction:column;min-height:100vh}
+.nav{display:flex;align-items:center;gap:22px}
+.nav a{font-size:13px;color:var(--mute);text-decoration:none;padding:4px 0;border-bottom:2px solid transparent;cursor:pointer}
+.nav a:hover{color:var(--ink)}.nav a.on{color:var(--ink);border-bottom-color:var(--ink)}
+.view{display:none;flex:1}.view.on{display:block;animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
+#home.on{display:flex;align-items:center}
+#home .hero{border:0;margin:0;padding:24px 0;width:100%;min-height:calc(100vh - 60px - 76px)}
+#app main{padding-top:28px}
+.apphead{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+.apphead h2{margin:0;font-size:22px;letter-spacing:-.01em}.apphead p{margin:2px 0 0;color:var(--mute)}
+footer{border-top:1px solid var(--line);background:var(--card);margin-top:auto}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:76px;flex-wrap:wrap;font-size:12.5px;color:var(--mute)}
+footer a{color:var(--mute);text-decoration:none;margin-left:18px}footer a:hover{color:var(--ink)}
+footer b{color:var(--ink);font-weight:600}
+@media(max-width:800px){#home .hero{min-height:0}.hero{grid-template-columns:1fr;padding:28px 0}.hero h2{font-size:30px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:800px){.grid{grid-template-columns:1fr;gap:24px}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>Ops Desk</h1><span class="mode"><i class="dot" id="dot"></i><span id="mode">Rule-based</span></span></div></header>
-<main class="wrap">
+<header><div class="wrap"><h1><a href="#home" class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#111827"/><path d="M8 11h16M8 16h16M8 21h10" stroke="white" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="21" r="2.6" fill="#22c55e"/></svg>Ops Desk</a></h1><nav class="nav"><a href="#home" data-v="home">Home</a><a href="#app" data-v="app">Dashboard</a></nav><span class="mode"><i class="dot" id="dot"></i><span id="mode">Rule-based</span></span></div></header>
+<div class="view" id="home"><div class="wrap">
   <section class="hero">
     <div>
       <span class="eyebrow fade"><i></i>Live demo · LLM triage</span>
       <h2 class="fade d1">Every guest message,<br><em>triaged in seconds.</em></h2>
       <p class="fade d2">Ops Desk reads incoming WhatsApp and email messages, classifies them, drafts a reply for a person to approve, and tracks response-time limits so nothing goes late.</p>
-      <div class="cta fade d3"><a class="btn dark" href="#try">Try it now</a><a class="btn ghost" href="https://github.com/Nitish-Bakshi-1/ops-desk" target="_blank" rel="noopener">View source</a></div>
+      <div class="cta fade d3"><a class="btn dark" href="#app">Try it now</a><a class="btn ghost" href="https://github.com/Nitish-Bakshi-1/ops-desk" target="_blank" rel="noopener">View source</a></div>
       <div class="kpis fade d4"><div class="kpi"><b id="k1">0</b><span>Messages</span></div><div class="kpi"><b id="k2">0</b><span>Need attention</span></div><div class="kpi"><b id="k3">0</b><span>Resolved</span></div></div>
     </div>
     <div class="flow fade d2" aria-hidden="true">
@@ -102,6 +118,9 @@ button.primary:hover{opacity:.88}button.primary:disabled{opacity:.5;cursor:wait}
       <div class="step"><span class="ico">4</span><div><b>Response time tracked</b><small>15 / 60 / 240 minute limits</small></div><span class="tag2">on track</span></div>
     </div>
   </section>
+</div></div>
+<div class="view" id="app"><main class="wrap">
+  <div class="apphead"><div><h2>Dashboard</h2><p>Triage incoming messages and track response times.</p></div></div>
   <nav class="tabs" id="tabs"></nav>
   <div class="grid" id="try">
     <form id="f">
@@ -118,10 +137,14 @@ button.primary:hover{opacity:.88}button.primary:disabled{opacity:.5;cursor:wait}
     <section><div id="list"></div></section>
   </div>
   <p class="note">Sample project. Response-time limits: 15 min (high), 60 min (normal), 240 min (low). Drafted replies are suggestions for a person to review. Demo data resets when the server restarts.</p>
-</main>
+</main></div>
+<footer><div class="wrap"><span><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#111827"/><path d="M8 11h16M8 16h16M8 21h10" stroke="white" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="21" r="2.6" fill="#22c55e"/></svg><b>Ops Desk</b> · LLM message triage and response-time tracking · Sample project by Nitish Bakshi</span><span><a href="#home">Home</a><a href="#app">Dashboard</a><a href="https://github.com/Nitish-Bakshi-1/ops-desk" target="_blank" rel="noopener">Source</a></span></div></footer>
 <div id="toast"></div>
 <script>
 let filter='', all=[];
+function route(){const v=location.hash==='#app'?'app':'home';document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));window.scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const label={'':'All',breached:'Breached',at_risk:'At risk',ok:'On track',resolved:'Resolved'};
