@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/messages", "destination": "/api" },
+    { "source": "/messages/:id/resolve", "destination": "/api" },
+    { "source": "/summary", "destination": "/api" }
+  ]
+}

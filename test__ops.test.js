@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mockClassify, parseModelJson, classify } from '../src/llm.js';
+import { slaStatus, summarize } from '../src/sla.js';
+import { Store } from '../src/store.js';
+import { createServer } from '../src/server.js';
+
+test('mock classifies complaint as high urgency', () => {
+  const r = mockClassify('The room is dirty and the AC is not working');
+  assert.equal(r.category, 'complaint'); assert.equal(r.urgency, 'high');
+});
+test('parseModelJson extracts and sanitises JSON', () => {
+  const r = parseModelJson('Sure: {"category":"banana","urgency":"high","reply":"Hi"}');
+  assert.equal(r.category, 'other'); assert.equal(r.urgency, 'high');
+});
+test('classify uses LLM response when key set', async () => {
+  const fake = async () => ({ ok: true, json: async () => ({ content: [{ text: '{"category":"booking","urgency":"low","reply":"ok"}' }] }) });
+  const r = await classify('x', { fetchImpl: fake, env: { ANTHROPIC_API_KEY: 'k' } });
+  assert.equal(r.source, 'llm'); assert.equal(r.category, 'booking');
+});
+test('classify falls back to rules on API failure', async () => {
+  const fake = async () => ({ ok: false, status: 500 });
+  const r = await classify('Is breakfast included?', { fetchImpl: fake, env: { ANTHROPIC_API_KEY: 'k' } });
+  assert.equal(r.source, 'mock-fallback');
+});
+test('sla status transitions', () => {
+  const now = Date.now(); const t = m => new Date(now - m * 60000).toISOString();
+  assert.equal(slaStatus({ urgency: 'high', receivedAt: t(5) }, now), 'ok');
+  assert.equal(slaStatus({ urgency: 'high', receivedAt: t(13) }, now), 'at_risk');
+  assert.equal(slaStatus({ urgency: 'high', receivedAt: t(16) }, now), 'breached');
+  assert.equal(slaStatus({ urgency: 'high', receivedAt: t(99), resolvedAt: 'x' }, now), 'resolved');
+  assert.equal(summarize([{ urgency: 'normal', receivedAt: t(1) }], now).ok, 1);
+});
+test('HTTP API ingests, lists and resolves', async () => {
+  const store = new Store(null);
+  const srv = createServer(store).listen(0);
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const c = await (await fetch(base + '/messages', { method: 'POST', body: JSON.stringify({ from: 'a@b.c', text: 'urgent: refund please' }) })).json();
+  assert.equal(c.category, 'payment');
+  assert.equal((await (await fetch(base + '/messages')).json()).length, 1);
+  assert.equal((await fetch(base + `/messages/${c.id}/resolve`, { method: 'POST' })).status, 200);
+  assert.equal((await (await fetch(base + '/summary')).json()).resolved, 1);
+  const bad = await fetch(base + '/messages', { method: 'POST', body: '{}' });
+  assert.equal(bad.status, 400);
+  srv.close();
+});

@@ -1,0 +1,9 @@
+{
+  "name": "ops-desk",
+  "version": "1.0.0",
+  "description": "Small Node.js service that triages guest and customer messages with an LLM API (mock mode included), drafts replies and flags SLA breaches.",
+  "type": "module",
+  "scripts": { "start": "node src/server.js", "demo": "node src/demo.js", "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}
