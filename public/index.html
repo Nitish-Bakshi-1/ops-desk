@@ -55,15 +55,55 @@ button.primary:hover{opacity:.88}button.primary:disabled{opacity:.5;cursor:wait}
 .note{font-size:12px;color:var(--mute);margin-top:28px;max-width:640px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,70px);background:var(--ink);color:#fff;padding:8px 14px;border-radius:6px;font-size:13px;transition:transform .2s}
 #toast.show{transform:translate(-50%,0)}
+
+.hero{padding:44px 0 40px;display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;border-bottom:1px solid var(--line);margin-bottom:28px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);border:1px solid var(--line);background:var(--card);border-radius:99px;padding:3px 10px;margin-bottom:16px}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--ok);animation:pulse 2s infinite}
+.hero h2{font-size:38px;line-height:1.12;letter-spacing:-.025em;margin:0 0 14px;font-weight:650}
+.hero h2 em{font-style:normal;color:var(--mute)}
+.hero p{margin:0 0 22px;color:var(--mute);font-size:16px;max-width:460px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-block;padding:9px 16px;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none;border:1px solid var(--ink);cursor:pointer;font-family:inherit}
+.btn.dark{background:var(--ink);color:#fff}.btn.dark:hover{opacity:.88}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line)}.btn.ghost:hover{border-color:var(--ink)}
+.kpis{display:flex;gap:28px;margin-top:28px}
+.kpi b{display:block;font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}.kpi span{font-size:12px;color:var(--mute)}
+.flow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;position:relative;box-shadow:0 1px 2px rgba(0,0,0,.04),0 12px 32px -12px rgba(17,24,39,.12)}
+.step{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);opacity:.45;transition:opacity .4s,border-color .4s,background .4s}
+.step.on{opacity:1;border-color:var(--ink);background:var(--card)}
+.step+.link2{width:1px;height:14px;background:var(--line);margin:0 0 0 24px}
+.ico{width:28px;height:28px;border-radius:6px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
+.step b{font-size:13px;display:block}.step small{color:var(--mute);font-size:12px}
+.tag2{margin-left:auto;font-size:11.5px;border:1px solid var(--line);border-radius:4px;padding:0 6px;color:var(--mute);white-space:nowrap;opacity:0;transition:opacity .4s}
+.step.on .tag2{opacity:1}
+.fade{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}.d4{animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(21,128,61,.45)}70%{box-shadow:0 0 0 7px rgba(21,128,61,0)}100%{box-shadow:0 0 0 0 rgba(21,128,61,0)}}
+@media(max-width:800px){.hero{grid-template-columns:1fr;padding:28px 0}.hero h2{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:800px){.grid{grid-template-columns:1fr;gap:24px}}
 </style>
 </head>
 <body>
 <header><div class="wrap"><h1>Ops Desk</h1><span class="mode"><i class="dot" id="dot"></i><span id="mode">Rule-based</span></span></div></header>
 <main class="wrap">
-  <p class="lead">Guest message triage. An LLM classifies each message, drafts a reply and tracks response-time limits.</p>
+  <section class="hero">
+    <div>
+      <span class="eyebrow fade"><i></i>Live demo · LLM triage</span>
+      <h2 class="fade d1">Every guest message,<br><em>triaged in seconds.</em></h2>
+      <p class="fade d2">Ops Desk reads incoming WhatsApp and email messages, classifies them, drafts a reply for a person to approve, and tracks response-time limits so nothing goes late.</p>
+      <div class="cta fade d3"><a class="btn dark" href="#try">Try it now</a><a class="btn ghost" href="https://github.com/Nitish-Bakshi-1/ops-desk" target="_blank" rel="noopener">View source</a></div>
+      <div class="kpis fade d4"><div class="kpi"><b id="k1">0</b><span>Messages</span></div><div class="kpi"><b id="k2">0</b><span>Need attention</span></div><div class="kpi"><b id="k3">0</b><span>Resolved</span></div></div>
+    </div>
+    <div class="flow fade d2" aria-hidden="true">
+      <div class="step"><span class="ico">1</span><div><b>Message received</b><small>WhatsApp or email</small></div><span class="tag2">inbox</span></div><div class="link2"></div>
+      <div class="step"><span class="ico">2</span><div><b>Classified by an LLM</b><small>Category and urgency</small></div><span class="tag2">complaint · high</span></div><div class="link2"></div>
+      <div class="step"><span class="ico">3</span><div><b>Reply drafted</b><small>Reviewed by a person</small></div><span class="tag2">draft ready</span></div><div class="link2"></div>
+      <div class="step"><span class="ico">4</span><div><b>Response time tracked</b><small>15 / 60 / 240 minute limits</small></div><span class="tag2">on track</span></div>
+    </div>
+  </section>
   <nav class="tabs" id="tabs"></nav>
-  <div class="grid">
+  <div class="grid" id="try">
     <form id="f">
       <h2>New message</h2>
       <label for="channel">Channel</label>
@@ -88,6 +128,10 @@ const label={'':'All',breached:'Breached',at_risk:'At risk',ok:'On track',resolv
 const samples=['Can I book a room for 2 nights from Friday?','The AC is not working and I need help now','Please send me a refund invoice','What time is breakfast served?'];
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-new Date(t))/60000));return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2200)}
+
+const steps=[...document.querySelectorAll('.step')];let si=0;
+setInterval(()=>{steps.forEach((e,i)=>e.classList.toggle('on',i<=si));si=(si+1)%(steps.length+1);if(si===0)steps.forEach(e=>e.classList.remove('on'))},1100);
+function count(id,to){const e=$(id),from=+e.textContent||0;if(from===to)return;const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/600);e.textContent=Math.round(from+(to-from)*p);if(p<1)requestAnimationFrame(f)})(t0)}
 async function load(){
   all=await (await fetch('/messages')).json();
   const latest=all.slice().sort((a,b)=>new Date(b.receivedAt)-new Date(a.receivedAt))[0];
@@ -97,6 +141,7 @@ async function load(){
   const c={'':all.length,breached:0,at_risk:0,ok:0,resolved:0};all.forEach(m=>c[m.sla]++);
   $('tabs').innerHTML=Object.keys(label).map(k=>`<button class="tab ${filter===k?'on':''}" data-k="${k}">${label[k]}<b>${c[k]}</b></button>`).join('');
   document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{filter=b.dataset.k;load()});
+  count('k1',c['']);count('k2',c.breached+c.at_risk);count('k3',c.resolved);
   const order={breached:0,at_risk:1,ok:2,resolved:3};
   const rows=all.filter(m=>!filter||m.sla===filter).sort((a,b)=>order[a.sla]-order[b.sla]||new Date(a.receivedAt)-new Date(b.receivedAt));
   $('list').innerHTML=rows.length?rows.map(m=>`<div class="msg ${m.sla}">
