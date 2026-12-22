@@ -34,17 +34,40 @@ export function parseModelJson(raw) {
   };
 }
 
+async function callAnthropic(text, { fetchImpl, env }) {
+  const res = await fetchImpl('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({ model: env.LLM_MODEL || 'claude-haiku-4-5', max_tokens: 300, system: SYSTEM, messages: [{ role: 'user', content: text }] })
+  });
+  if (!res.ok) throw new Error('LLM HTTP ' + res.status);
+  const data = await res.json();
+  return data.content?.[0]?.text ?? '';
+}
+
+// xAI (Grok) exposes an OpenAI-compatible chat completions endpoint.
+async function callGrok(text, { fetchImpl, env }) {
+  const res = await fetchImpl('https://api.x.ai/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.XAI_API_KEY },
+    body: JSON.stringify({
+      model: env.LLM_MODEL || 'grok-3-mini',
+      max_tokens: 300,
+      messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: text }]
+    })
+  });
+  if (!res.ok) throw new Error('LLM HTTP ' + res.status);
+  const data = await res.json();
+  return data.choices?.[0]?.message?.content ?? '';
+}
+
+// Provider is chosen by whichever key is set: XAI_API_KEY (Grok) first, then ANTHROPIC_API_KEY.
 export async function classify(text, { fetchImpl = fetch, env = process.env } = {}) {
-  if (!env.ANTHROPIC_API_KEY) return { ...mockClassify(text), source: 'mock' };
+  const provider = env.XAI_API_KEY ? 'grok' : env.ANTHROPIC_API_KEY ? 'anthropic' : null;
+  if (!provider) return { ...mockClassify(text), source: 'mock' };
   try {
-    const res = await fetchImpl('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: env.LLM_MODEL || 'claude-haiku-4-5', max_tokens: 300, system: SYSTEM, messages: [{ role: 'user', content: text }] })
-    });
-    if (!res.ok) throw new Error('LLM HTTP ' + res.status);
-    const data = await res.json();
-    return { ...parseModelJson(data.content?.[0]?.text ?? ''), source: 'llm' };
+    const raw = provider === 'grok' ? await callGrok(text, { fetchImpl, env }) : await callAnthropic(text, { fetchImpl, env });
+    return { ...parseModelJson(raw), source: 'llm:' + provider };
   } catch (err) {
     // Never let an API failure drop a customer message: fall back to rules.
     return { ...mockClassify(text), source: 'mock-fallback', error: String(err.message) };
