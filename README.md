@@ -10,7 +10,7 @@ It takes incoming guest or customer messages (WhatsApp, email), calls an LLM API
     npm test         # 6 tests
     npm start        # REST API on :3000
 
-Set `ANTHROPIC_API_KEY` to use a real model (`LLM_MODEL` to change the model). Without a key, or if the API call fails, a rule-based fallback is used so no message is dropped.
+Set `XAI_API_KEY` (Grok) or `ANTHROPIC_API_KEY` to use a real model; Grok is used if both are set (`LLM_MODEL` to change the model). Without a key, or if the API call fails, a rule-based fallback is used so no message is dropped.
 
 ## API
 
