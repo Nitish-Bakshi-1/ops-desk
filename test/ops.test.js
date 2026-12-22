@@ -16,7 +16,13 @@ test('parseModelJson extracts and sanitises JSON', () => {
 test('classify uses LLM response when key set', async () => {
   const fake = async () => ({ ok: true, json: async () => ({ content: [{ text: '{"category":"booking","urgency":"low","reply":"ok"}' }] }) });
   const r = await classify('x', { fetchImpl: fake, env: { ANTHROPIC_API_KEY: 'k' } });
-  assert.equal(r.source, 'llm'); assert.equal(r.category, 'booking');
+  assert.equal(r.source, 'llm:anthropic'); assert.equal(r.category, 'booking');
+});
+test('classify uses Grok when XAI_API_KEY is set', async () => {
+  let url;
+  const fake = async u => { url = u; return { ok: true, json: async () => ({ choices: [{ message: { content: '{"category":"complaint","urgency":"high","reply":"sorry"}' } }] }) }; };
+  const r = await classify('x', { fetchImpl: fake, env: { XAI_API_KEY: 'k' } });
+  assert.equal(r.source, 'llm:grok'); assert.equal(r.category, 'complaint'); assert.match(url, /api\.x\.ai/);
 });
 test('classify falls back to rules on API failure', async () => {
   const fake = async () => ({ ok: false, status: 500 });
